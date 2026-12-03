@@ -1,0 +1,771 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Sher AI</title>
+<style>
+:root{--bg:#fff;--panel:#f7f7f8;--panel2:#ececf1;--text:#202123;--muted:#737780;--line:#e5e5e8;--green:#16865b;--green2:#e8f5ef;--shadow:0 8px 28px rgba(0,0,0,.07)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.app{height:100dvh;display:flex;overflow:hidden}
+.sidebar{width:265px;flex:0 0 265px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 12px;transition:transform .25s,width .25s}
+.brand{display:flex;align-items:center;gap:10px;padding:7px 8px 18px}
+.logo{width:34px;height:34px;border-radius:11px;background:#183d30;color:#fff;display:grid;place-items:center;font-weight:800;font-size:19px}
+.brand-name{font-size:19px;font-weight:750;letter-spacing:-.5px}
+.brand-sub{font-size:10px;color:var(--muted);margin-top:1px;letter-spacing:.5px}
+.new-chat{border:1px solid var(--line);background:#fff;border-radius:10px;padding:11px 12px;text-align:left;display:flex;gap:9px;align-items:center;font-weight:600;color:var(--text)}
+.new-chat:hover,.side-btn:hover{background:var(--panel2)}
+.side-label{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);padding:22px 9px 8px}
+.history{overflow:auto;flex:1}
+.history-item{border:0;background:transparent;width:100%;padding:10px;border-radius:8px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#41434a;font-size:13px}
+.history-item.active,.history-item:hover{background:#eaeaec}
+.sidebar-bottom{border-top:1px solid var(--line);padding-top:10px}
+.side-btn{border:0;background:transparent;border-radius:8px;padding:10px;width:100%;text-align:left;color:#42444a;font-size:13px}
+.main{min-width:0;flex:1;display:flex;flex-direction:column;position:relative}
+.topbar{height:58px;flex:0 0 58px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.94)}
+.top-left{display:flex;align-items:center;gap:12px}
+.icon-btn{width:36px;height:36px;border:1px solid transparent;background:transparent;border-radius:9px;color:#555;display:grid;place-items:center;font-size:19px}
+.icon-btn:hover{background:var(--panel)}
+.model-name{font-weight:650;font-size:15px}
+.model-tag{font-size:11px;color:var(--muted);margin-left:6px;font-weight:400}
+.status{font-size:11px;color:var(--green);background:var(--green2);padding:6px 9px;border-radius:20px}
+.chat-scroll{flex:1;overflow:auto;scroll-behavior:smooth;padding:26px 16px 20px}
+.chat-content{max-width:760px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.welcome{margin:auto auto 30px;text-align:center;max-width:590px;padding:20px 8px}
+.welcome-logo{width:58px;height:58px;border-radius:19px;background:#183d30;color:#fff;display:grid;place-items:center;margin:0 auto 17px;font-size:30px;font-weight:800}
+.welcome h1{font-size:29px;letter-spacing:-1px;margin:0 0 9px}
+.welcome p{color:var(--muted);font-size:14px;line-height:1.55;margin:0 auto 24px}
+.suggestions{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left}
+.suggestion{border:1px solid var(--line);background:#fff;border-radius:12px;padding:13px;color:#45474d;font-size:13px;line-height:1.4}
+.suggestion b{display:block;color:var(--text);font-size:13px;margin-bottom:4px}
+.suggestion:hover{border-color:#b9cfc4;background:#fbfefc}
+.messages{display:flex;flex-direction:column;gap:22px;padding:5px 0 24px}
+.message{display:flex;gap:12px;align-items:flex-start;max-width:100%}
+.avatar{width:29px;height:29px;flex:0 0 29px;border-radius:9px;display:grid;place-items:center;font-size:12px;font-weight:750}
+.message.user{justify-content:flex-end}
+.message.user .avatar{order:2;background:#e8e8eb;color:#555}
+.message.assistant .avatar{background:#183d30;color:white}
+.bubble{max-width:min(680px,calc(100% - 45px));font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.message.user .bubble{background:#f1f1f3;border-radius:17px;padding:10px 14px}
+.message.assistant .bubble{padding:2px 0}
+.message-actions{display:flex;gap:7px;margin-top:8px}
+.mini-btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:5px 8px;font-size:11px;color:var(--muted)}
+.mini-btn:hover{background:var(--panel)}
+.composer-wrap{padding:12px 16px max(14px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#fff 18%)}
+.composer{max-width:760px;margin:0 auto;border:1px solid #d8d8dd;border-radius:17px;padding:10px 11px 8px;box-shadow:0 3px 14px rgba(0,0,0,.05);background:#fff}
+.composer:focus-within{border-color:#a9bdb2;box-shadow:0 0 0 3px rgba(22,134,91,.08)}
+#prompt{display:block;width:100%;min-height:27px;max-height:130px;resize:none;border:0;outline:0;padding:3px 5px;color:var(--text);font-size:15px;line-height:1.45;background:transparent}
+#prompt::placeholder{color:#9699a0}
+.composer-bottom{display:flex;align-items:center;justify-content:space-between;padding:5px 1px 0}
+.hint{font-size:10px;color:#9699a0}
+.send{width:34px;height:34px;border:0;border-radius:10px;background:#183d30;color:#fff;font-size:18px;display:grid;place-items:center}
+.send:disabled{opacity:.35;cursor:default}
+.disclaimer{text-align:center;color:#9a9ca2;font-size:10px;padding:7px 0 0}
+.top-right{display:flex;align-items:center;gap:10px}
+.toast{position:absolute;bottom:105px;left:50%;transform:translateX(-50%);background:#202123;color:white;padding:9px 13px;border-radius:9px;font-size:12px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+.overlay{display:none}
+@media(max-width:700px){
+ .sidebar{position:absolute;z-index:5;inset:0 auto 0 0;width:280px;transform:translateX(-102%);box-shadow:var(--shadow)}
+ .sidebar.open{transform:translateX(0)}
+ .overlay.show{display:block;position:absolute;inset:0;background:rgba(0,0,0,.22);z-index:4}
+ .topbar{padding:0 11px}
+ .chat-scroll{padding:18px 13px}
+ .welcome h1{font-size:25px}
+ .suggestions{grid-template-columns:1fr}
+ .composer-wrap{padding-left:10px;padding-right:10px}
+ .model-tag{display:none}
+}
+[hidden]{display:none!important}
+#landing,#landing *{margin:0;padding:0;box-sizing:border-box}
+#landing{min-height:100vh;overflow-x:hidden;font-family:Arial,sans-serif;background:radial-gradient(circle at 20% 20%,#173b78 0%,transparent 40%),radial-gradient(circle at 80% 80%,#54216e 0%,transparent 40%),#080b16;color:#fff;display:flex;flex-direction:column}
+#landing header{width:100%;padding:22px 8%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);backdrop-filter:blur(12px)}
+#landing .land-logo{font-size:27px;font-weight:bold;letter-spacing:1px;color:#76a9ff}
+#landing .land-status{font-size:13px;color:#8df5c0}
+#landing main{flex:1;min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 20px}
+#landing .land-circle{width:110px;height:110px;border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:48px;background:linear-gradient(135deg,#2864ff,#a044ff);box-shadow:0 0 60px rgba(83,100,255,.5);margin-bottom:30px}
+#landing h1{font-size:60px;margin-bottom:15px;color:#78aaff;font-weight:bold;text-shadow:0 0 20px #2864ff}
+#landing .land-desc{max-width:550px;font-size:17px;line-height:1.7;color:#b7c0d8;margin-bottom:30px}
+#landing .land-btn{padding:14px 30px;border:none;border-radius:12px;color:#fff;font-size:16px;font-weight:bold;background:linear-gradient(90deg,#2864ff,#963eff);cursor:pointer;transition:.3s}
+#landing .land-btn:hover{transform:translateY(-3px);box-shadow:0 8px 30px rgba(83,100,255,.4)}
+#landing footer{padding:20px;text-align:center;color:#737e98;font-size:13px}
+@media(max-width:700px){#landing h1{font-size:44px}#landing header{padding:18px 6%}}
+
+/* ===== Тёмная тема в стиле главной страницы ===== */
+:root{--bg:#080b16;--panel:#0e1428;--panel2:#1a2440;--text:#f2f4fa;--muted:#8a93ad;--line:rgba(255,255,255,.1);--green:#8df5c0;--green2:rgba(141,245,192,.12);--shadow:0 8px 28px rgba(0,0,0,.45);--accent:#76a9ff;--grad:linear-gradient(135deg,#2864ff,#a044ff)}
+html,body{background:#080b16;color:var(--text)}
+.app{background:radial-gradient(circle at 20% 20%,#173b78 0%,transparent 40%),radial-gradient(circle at 80% 80%,#54216e 0%,transparent 40%),#080b16}
+.sidebar{background:var(--panel);border-right:1px solid var(--line)}
+.logo,.welcome-logo,.message.assistant .avatar,.send{background:var(--grad);color:#fff;box-shadow:0 0 30px rgba(83,100,255,.35)}
+.brand-name{color:var(--accent)}
+.brand-sub,.side-label,.model-tag,.welcome p{color:var(--muted)}
+.new-chat{background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--text)}
+.new-chat:hover,.side-btn:hover{background:var(--panel2)}
+.history-item{color:#c9d1e6}
+.history-item.active,.history-item:hover{background:rgba(118,169,255,.15);color:#fff}
+.sidebar-bottom{border-top:1px solid var(--line)}
+.side-btn{color:#c9d1e6}
+.topbar{background:rgba(8,11,22,.75);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.icon-btn{color:#c9d1e6}
+.icon-btn:hover{background:var(--panel2)}
+.model-name{color:#fff}
+.status{color:var(--green);background:var(--green2)}
+.suggestion{background:rgba(255,255,255,.04);border:1px solid var(--line);color:#b7c0d8}
+.suggestion b{color:#fff}
+.suggestion:hover{border-color:var(--accent);background:rgba(118,169,255,.08)}
+.message.user .avatar{background:rgba(255,255,255,.12);color:#fff}
+.message.user .bubble{background:rgba(255,255,255,.08);color:var(--text)}
+.message.assistant .bubble{color:#e6eaf5}
+.mini-btn{background:transparent;border:1px solid var(--line);color:#b7c0d8}
+.mini-btn:hover{background:var(--panel2)}
+.composer-wrap{background:linear-gradient(transparent,#080b16 18%)}
+.composer{background:rgba(255,255,255,.05);border:1px solid rgba(118,169,255,.25);box-shadow:0 3px 14px rgba(0,0,0,.3)}
+.composer:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(118,169,255,.15)}
+#prompt{color:var(--text)}
+#prompt::placeholder,.hint,.disclaimer{color:#7d86a0}
+.send:disabled{opacity:.35}
+.toast{background:#f2f4fa;color:#080b16}
+.history::-webkit-scrollbar{width:8px}.history::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:4px}
+
+/* ===== Новое боковое меню ===== */
+.sidebar{background:radial-gradient(circle at 20% 10%,#173b78 0%,transparent 45%),radial-gradient(circle at 85% 95%,#54216e 0%,transparent 45%),#080b16;padding:16px 14px 14px;border-right:1px solid var(--line)}
+.side-top{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 14px}
+.side-top .brand{padding:0}
+.search-circle{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#fff;display:grid;place-items:center;flex:0 0 44px}
+.search-circle:hover{background:rgba(255,255,255,.14)}
+.search-input{width:100%;margin:0 0 12px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;outline:0;font-size:14px}
+.search-input:focus{border-color:var(--accent)}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav-item{display:flex;align-items:center;gap:14px;width:100%;padding:12px 10px;border:0;background:transparent;color:#fff;font-size:16px;font-weight:600;border-radius:12px;text-align:left}
+.nav-item:hover{background:rgba(255,255,255,.07)}
+.nav-item .ic{width:22px;height:22px;flex:0 0 22px;color:#fff}
+.nav-sep{height:1px;background:var(--line);margin:12px 4px 4px}
+.side-label{padding:14px 10px 6px}
+.history{padding-right:2px}
+.history-item{color:#d6dcef;padding:10px 12px;border-radius:10px}
+.side-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px}
+.chat-pill{display:flex;align-items:center;gap:10px;padding:13px 26px;border:0;border-radius:999px;background:linear-gradient(90deg,#2864ff,#963eff);color:#fff;font-size:16px;font-weight:700;box-shadow:0 6px 20px rgba(40,100,255,.35)}
+.chat-pill .ic{width:20px;height:20px}
+.chat-pill:hover{transform:translateY(-2px)}
+.avatar-btn{width:46px;height:46px;border-radius:50%;border:0;background:linear-gradient(135deg,#2864ff,#a044ff);color:#fff;font-size:17px;font-weight:700;flex:0 0 46px}
+
+/* ===== Аккаунт ===== */
+#account{position:fixed;inset:0;z-index:50;overflow-y:auto;background:radial-gradient(circle at 20% 20%,#173b78 0%,transparent 40%),radial-gradient(circle at 80% 80%,#54216e 0%,transparent 40%),#080b16;color:#fff;font-family:Arial,sans-serif}
+#account .acc-top{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);position:sticky;top:0}
+#account .acc-title{font-size:18px;font-weight:700}
+#account .acc-spacer{width:70px}
+#account .acc-back{border:0;background:transparent;color:#76a9ff;font-size:15px;font-weight:600;padding:6px 0;cursor:pointer}
+#account .acc-wrap{max-width:440px;margin:0 auto;padding:28px 20px 40px}
+#account .acc-tabs{display:flex;gap:6px;background:rgba(255,255,255,.06);border-radius:12px;padding:4px;margin-bottom:22px}
+#account .acc-tab{flex:1;border:0;background:transparent;color:#b7c0d8;padding:10px;border-radius:9px;font-size:15px;font-weight:600;cursor:pointer}
+#account .acc-tab.active{background:linear-gradient(90deg,#2864ff,#963eff);color:#fff}
+#account .acc-form{display:flex;flex-direction:column;gap:14px}
+#account .acc-form label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#b7c0d8}
+#account .acc-form input{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;font-size:15px;outline:0;color-scheme:dark}
+#account .acc-form input:focus{border-color:var(--accent)}
+#account .acc-err{color:#ff8a80;font-size:14px;min-height:18px}
+#account .acc-submit{padding:14px;border:0;border-radius:12px;background:linear-gradient(90deg,#2864ff,#963eff);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+#account .acc-hint{color:#8a93ad;font-size:13px;text-align:center}
+#account .acc-photo-row{display:flex;flex-direction:column;align-items:center;gap:8px}
+#account .acc-photo{width:96px;height:96px;border-radius:50%;border:2px dashed rgba(118,169,255,.5);background:rgba(255,255,255,.04);color:#76a9ff;font-size:34px;display:grid;place-items:center;overflow:hidden;cursor:pointer;padding:0}
+#account .acc-photo.big{width:120px;height:120px;border:0;background:var(--grad);box-shadow:0 0 40px rgba(83,100,255,.45);font-size:40px;color:#fff;font-weight:700;margin:0 auto}
+#account .acc-photo img{width:100%;height:100%;object-fit:cover}
+#account .acc-profile{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:24px}
+#account .acc-profile h2{font-size:22px}
+#account .acc-info{display:grid;grid-template-columns:auto 1fr;gap:14px 18px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:22px}
+#account .acc-info dt{color:#8a93ad;font-size:14px}
+#account .acc-info dd{font-size:15px;word-break:break-word}
+#account #logoutBtn{width:100%;background:rgba(255,255,255,.08);margin-bottom:14px}
+
+/* ===== Страница «Науки» ===== */
+#sciences,#subject{position:fixed;inset:0;z-index:40;overflow-y:auto;background:radial-gradient(circle at 20% 20%,#173b78 0%,transparent 40%),radial-gradient(circle at 80% 80%,#54216e 0%,transparent 40%),#080b16;color:#fff;font-family:Arial,sans-serif}
+#sciences .sci-top,#subject .sci-top{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);position:sticky;top:0}
+#sciences .sci-title,#subject .sci-title{font-size:18px;font-weight:700}
+#sciences .sci-spacer,#subject .sci-spacer{width:70px}
+#sciences .sci-back,#subject .sci-back{border:0;background:transparent;color:#76a9ff;font-size:15px;font-weight:600;padding:6px 0;cursor:pointer}
+#sciences .sci-wrap,#subject .sci-wrap{max-width:760px;margin:0 auto;padding:28px 20px 40px;display:flex;flex-direction:column;align-items:center;gap:26px}
+#sciences .sci-ai,#subject .sci-ai{padding:16px 46px;border:0;border-radius:14px;background:linear-gradient(90deg,#2864ff,#963eff);color:#fff;font-size:20px;font-weight:700;cursor:pointer;box-shadow:0 8px 30px rgba(83,100,255,.35);transition:.3s}
+#sciences .sci-ai:hover,#subject .sci-ai:hover{transform:translateY(-3px)}
+#sciences .sci-h,#subject .sci-h{font-size:26px;color:#78aaff;align-self:flex-start}
+#sciences .sci-grid,#subject .sci-grid{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px}
+#sciences .sci-card,#subject .sci-card{display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.05);transition:.25s}
+#sciences .sci-main{display:flex;flex-direction:column;align-items:flex-start;gap:8px;border:0;background:transparent;color:#fff;text-align:left;cursor:pointer;padding:0;font:inherit}
+#sciences .sci-actions{display:flex;gap:8px;flex-wrap:wrap}
+#sciences .sci-mini{border:1px solid var(--line);background:rgba(118,169,255,.1);color:#76a9ff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer}
+#sciences .sci-mini:hover{background:rgba(118,169,255,.2)}
+#sciences .sci-card:hover,#subject .sci-card:hover{border-color:var(--accent);background:rgba(118,169,255,.08)}
+#sciences .sci-card b,#subject .sci-card b{font-size:18px}
+#sciences .sci-card span:not(.sci-emoji),#subject .sci-card span:not(.sci-emoji){color:#b7c0d8;font-size:13px;line-height:1.5}
+#sciences .sci-emoji,#subject .sci-emoji{font-size:30px}
+#subject .sci-tabs{display:flex;gap:6px;background:rgba(255,255,255,.06);border-radius:12px;padding:4px;width:100%}
+#subject .sci-tab{flex:1;border:0;background:transparent;color:#b7c0d8;padding:10px;border-radius:9px;font-size:15px;font-weight:600;cursor:pointer}
+#subject .sci-tab.active{background:linear-gradient(90deg,#2864ff,#963eff);color:#fff}
+#subject .sci-pane{width:100%;display:flex;flex-direction:column;gap:14px}
+#subject .sci-lesson{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:16px;padding:18px}
+#subject .sci-lesson h3{color:#78aaff;font-size:18px;margin:0 0 8px}
+#subject .sci-lesson p{color:#d6dcef;line-height:1.6;font-size:15px}
+#subject .sci-code{margin-top:10px;background:#050812;border:1px solid var(--line);border-radius:10px;padding:12px;color:#8df5c0;font-size:13px;white-space:pre-wrap;overflow-x:auto;font-family:Menlo,Consolas,monospace}
+#subject .sci-hint{color:#8a93ad;font-size:13px;margin-bottom:6px}
+#subject .sci-opts{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+#subject .sci-opt{padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#fff;text-align:left;font-size:15px;cursor:pointer}
+#subject .sci-opt.ok{border-color:#8df5c0;background:rgba(141,245,192,.12)}
+#subject .sci-opt.bad{border-color:#ff8a80;background:rgba(255,138,128,.12)}
+#subject .sci-feedback{color:#d6dcef;font-size:14px;min-height:20px;line-height:1.5;margin-bottom:12px}
+#subject .sci-result{font-size:20px;font-weight:700;text-align:center;margin-bottom:14px}
+</style>
+</head>
+<body>
+<section id="landing">
+<header>
+<div class="land-logo">🦁 Sher AI</div>
+<div class="land-status">● Интерфейс готов</div>
+</header>
+<main>
+<div class="land-circle">✦</div>
+<h1>Sher AI</h1>
+<p class="land-desc">Твой интеллектуальный помощник. Задавай вопросы, изучай новое и открывай возможности искусственного интеллекта.</p>
+<button class="land-btn" id="startBtn" type="button">Начать работу →</button>
+</main>
+<footer>© 2026 Sher AI • Твой собственный искусственный интеллект</footer>
+</section>
+<section id="sciences" hidden>
+<header class="sci-top"><button class="sci-back" id="sciBack" type="button">← Назад</button><span class="sci-title">Выбор раздела</span><span class="sci-spacer"></span></header>
+<div class="sci-wrap">
+ <button class="sci-ai" id="sciChat" type="button">Sher AI</button>
+ <h2 class="sci-h">Науки</h2>
+ <div class="sci-grid"><div class="sci-card"><button class="sci-main" type="button" data-q="Что изучает физика?"><span class="sci-emoji">⚛️</span><b>Физика</b><span>Движение, силы, энергия, свет и электричество</span></button><div class="sci-actions"><button class="sci-mini" type="button" data-subject="physics" data-pane="lessons">Обучение</button><button class="sci-mini" type="button" data-subject="physics" data-pane="quiz">Тесты</button></div></div><div class="sci-card"><button class="sci-main" type="button" data-q="Что изучает информатика?"><span class="sci-emoji">💻</span><b>Информатика</b><span>Компьютеры, программирование и алгоритмы</span></button><div class="sci-actions"><button class="sci-mini" type="button" data-subject="informatics" data-pane="lessons">Обучение</button><button class="sci-mini" type="button" data-subject="informatics" data-pane="quiz">Тесты</button></div></div><div class="sci-card"><button class="sci-main" type="button" data-q="Что изучает математика?"><span class="sci-emoji">🔢</span><b>Математика</b><span>Числа, уравнения, функции и логика</span></button><div class="sci-actions"><button class="sci-mini" type="button" data-subject="math" data-pane="lessons">Обучение</button><button class="sci-mini" type="button" data-subject="math" data-pane="quiz">Тесты</button></div></div><div class="sci-card"><button class="sci-main" type="button" data-q="Что изучает химия?"><span class="sci-emoji">🧪</span><b>Химия</b><span>Вещества, их свойства и превращения</span></button><div class="sci-actions"><button class="sci-mini" type="button" data-subject="chemistry" data-pane="lessons">Обучение</button><button class="sci-mini" type="button" data-subject="chemistry" data-pane="quiz">Тесты</button></div></div><div class="sci-card"><button class="sci-main" type="button" data-q="Что изучает геометрия?"><span class="sci-emoji">📐</span><b>Геометрия</b><span>Фигуры, углы, площади и объёмы</span></button><div class="sci-actions"><button class="sci-mini" type="button" data-subject="geometry" data-pane="lessons">Обучение</button><button class="sci-mini" type="button" data-subject="geometry" data-pane="quiz">Тесты</button></div></div></div>
+</div>
+</section>
+<section id="subject" hidden>
+<header class="sci-top"><button class="sci-back" id="subjBack" type="button">← Назад</button><span class="sci-title" id="subjTitle"></span><span class="sci-spacer"></span></header>
+<div class="sci-wrap">
+ <div class="sci-tabs"><button class="sci-tab active" type="button" data-pane="lessons">Обучение</button><button class="sci-tab" type="button" data-pane="quiz">Тесты</button></div>
+ <div id="subjLessons" class="sci-pane"></div>
+ <div id="subjQuiz" class="sci-pane" hidden></div>
+ <button class="sci-ai" id="subjAsk" type="button">Спросить Sher AI</button>
+</div>
+</section>
+<section id="account" hidden>
+<header class="acc-top"><button class="acc-back" id="accBack" type="button">← Назад</button><div class="acc-title">Аккаунт</div><span class="acc-spacer"></span></header>
+<div class="acc-wrap">
+ <div id="accGuest">
+  <div class="acc-tabs"><button class="acc-tab active" type="button" data-tab="login">Вход</button><button class="acc-tab" type="button" data-tab="register">Регистрация</button></div>
+  <form id="loginForm" class="acc-form" novalidate>
+   <label>Логин<input name="login" autocomplete="username" required></label>
+   <label>Пароль<input name="password" type="password" autocomplete="current-password" required></label>
+   <p class="acc-err" id="loginErr"></p>
+   <button class="acc-submit" type="submit">Войти</button>
+  </form>
+  <form id="regForm" class="acc-form" novalidate hidden>
+   <div class="acc-photo-row">
+    <button class="acc-photo" id="regPhotoBtn" type="button" aria-label="Выбрать фото"><span id="regPhotoInit">+</span><img id="regPhotoImg" alt="" hidden></button>
+    <span class="acc-hint">Фото (необязательно)</span>
+    <input type="file" id="regPhotoInput" accept="image/*" hidden>
+   </div>
+   <label>Имя<input name="first" required></label>
+   <label>Фамилия<input name="last" required></label>
+   <label>Дата рождения<input name="birth" type="date" required></label>
+   <label>Место (город, страна)<input name="place" required></label>
+   <label>Логин (латиница, 3–20 символов)<input name="login" autocomplete="username" required></label>
+   <label>Пароль (минимум 6 символов)<input name="password" type="password" autocomplete="new-password" required></label>
+   <label>Повторите пароль<input name="password2" type="password" autocomplete="new-password" required></label>
+   <p class="acc-err" id="regErr"></p>
+   <button class="acc-submit" type="submit">Создать аккаунт</button>
+  </form>
+ </div>
+ <div id="accUser" hidden>
+  <div class="acc-profile">
+   <button class="acc-photo big" id="profPhotoBtn" type="button" aria-label="Изменить фото"><span id="profInit"></span><img id="profImg" alt="" hidden></button>
+   <input type="file" id="profPhotoInput" accept="image/*" hidden>
+   <h2 id="profName"></h2>
+   <p class="acc-hint">Нажмите на фото, чтобы изменить его</p>
+  </div>
+  <dl class="acc-info">
+   <dt>Логин</dt><dd id="profLogin"></dd>
+   <dt>Дата рождения</dt><dd id="profBirth"></dd>
+   <dt>Место</dt><dd id="profPlace"></dd>
+  </dl>
+  <button class="acc-submit" id="logoutBtn" type="button">Выйти из аккаунта</button>
+  <p class="acc-hint">Аккаунт хранится только в этом браузере на этом устройстве.</p>
+ </div>
+</div>
+</section>
+<div class="app" hidden>
+  <aside class="sidebar" id="sidebar">
+    <div class="side-top">
+      <div class="brand"><div class="logo">S</div><div><div class="brand-name">Sher AI</div><div class="brand-sub">YOUR SMART ASSISTANT</div></div></div>
+      <button class="search-circle" id="searchBtn" type="button" aria-label="Поиск"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+    </div>
+    <input id="searchBox" class="search-input" type="search" placeholder="Поиск по чатам" autocomplete="off" hidden>
+    <nav class="nav">
+      <button class="nav-item" id="newChat" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Новый чат</span></button>
+      <button class="nav-item" id="homeBtn" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span>Главная</span></button>
+      <button class="nav-item" id="libraryBtn" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="4" height="16" rx="1"/><rect x="9" y="4" width="4" height="16" rx="1"/><path d="M16 5l4 1-3 14-4-1z"/></svg><span>Библиотека ответов</span></button>
+      <button class="nav-item" id="aboutBtn" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>О Sher AI</span></button>
+      <button class="nav-item" id="clearBtn" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span>Очистить историю</span></button>
+      <button class="nav-item" id="exportBtn" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"/></svg><span>Сохранить данные в файл</span></button>
+      <button class="nav-item" id="importBtn" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg><span>Загрузить данные из файла</span></button>
+      <input type="file" id="importInput" accept=".json,application/json" hidden>
+    </nav>
+    <div class="nav-sep"></div>
+    <div class="side-label">Недавние чаты</div>
+    <div class="history" id="history"></div>
+    <div class="side-foot">
+      <button class="chat-pill" id="chatBtn" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Чат</span></button>
+      <button class="avatar-btn" id="avatarBtn" type="button" aria-label="О Sher AI">S</button>
+    </div>
+  </aside>
+  <div class="overlay" id="overlay"></div>
+  <main class="main">
+    <header class="topbar">
+      <div class="top-left"><button class="icon-btn" id="menuBtn" aria-label="Меню">☰</button><div><span class="model-name">Sher AI</span><span class="model-tag">Ручная база знаний</span></div></div>
+      <div class="top-right"><div class="status">● Локальный режим</div></div>
+    </header>
+    <section class="chat-scroll" id="chatScroll">
+      <div class="chat-content">
+        <div class="welcome" id="welcome">
+          <div class="welcome-logo">S</div>
+          <h1>Чем могу помочь?</h1>
+          <p>Привет! Я Sher AI. Задай вопрос — я постараюсь найти подходящий ответ в своей базе знаний.</p>
+          <div class="suggestions">
+            <button class="suggestion" data-prompt="Что такое искусственный интеллект?"><b>🤖 Искусственный интеллект</b>Объясни простыми словами</button>
+            <button class="suggestion" data-prompt="Что такое HTML и для чего он нужен?"><b>💻 Изучение программирования</b>Расскажи про HTML</button>
+            <button class="suggestion" data-prompt="Как работает компьютер?"><b>🖥️ Компьютеры</b>Как работает компьютер?</button>
+            <button class="suggestion" data-prompt="Расскажи о планете Земля."><b>🌍 Наука и знания</b>Расскажи о Земле</button>
+          </div>
+        </div>
+        <div class="messages" id="messages"></div>
+      </div>
+    </section>
+    <div class="composer-wrap">
+      <form class="composer" id="chatForm">
+        <textarea id="prompt" rows="1" placeholder="Спроси что-нибудь у Sher AI..." autocomplete="off"></textarea>
+        <div class="composer-bottom"><span class="hint">Enter — отправить · Shift + Enter — новая строка</span><button class="send" id="sendBtn" type="submit" disabled aria-label="Отправить">↑</button></div>
+      </form>
+      <div class="disclaimer">Sher AI может ошибаться. Проверяй важную информацию.</div>
+    </div>
+    <div class="toast" id="toast"></div>
+  </main>
+</div>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const DB_KEY="sher_ai_manual_db_v1", HISTORY_KEY="sher_ai_history_v1";
+const knowledge=[
+ {q:["привет","здравствуй","добрый день","салом","салом алейкум","hello"],a:"Привет! Я Sher AI — твой помощник. Можешь задать мне вопрос о компьютерах, программировании, науке и других темах. Чем займёмся?"},
+ {q:["что такое искусственный интеллект","ии","искусственный интеллект","нейросеть"],a:"Искусственный интеллект (ИИ) — это область информатики, которая создаёт программы и системы, способные выполнять задачи, обычно требующие человеческого интеллекта. Например, ИИ может распознавать речь и изображения, переводить тексты, находить закономерности и помогать отвечать на вопросы. Важно помнить: ИИ не думает и не понимает мир точно так же, как человек. Он обрабатывает данные и строит ответы на основе обучения."},
+ {q:["что такое html","html","для чего нужен html"],a:"HTML (HyperText Markup Language) — язык разметки гипертекста. С его помощью задают структуру веб-страницы: заголовки, абзацы, изображения, ссылки, таблицы, формы и кнопки. HTML не является языком программирования. Обычно его используют вместе с CSS для оформления и JavaScript для интерактивности.\n\nПример:\n<h1>Привет, мир!</h1>\n<p>Это моя первая страница.</p>"},
+ {q:["что такое css","css"],a:"CSS (Cascading Style Sheets) — язык стилей, который отвечает за внешний вид веб-страницы. С помощью CSS задают цвета, шрифты, размеры, отступы, расположение элементов, адаптацию под телефон и анимации. HTML создаёт структуру, а CSS оформляет её."},
+ {q:["что такое javascript","javascript","js"],a:"JavaScript — язык программирования, который делает веб-страницы интерактивными. Он может реагировать на нажатия кнопок, проверять формы, изменять содержимое страницы, сохранять данные и взаимодействовать с сервером. В веб-разработке JavaScript часто используют вместе с HTML и CSS."},
+ {q:["как работает компьютер","компьютер"],a:"Компьютер получает данные, обрабатывает их по заданным программам и выдаёт результат. Основные части: процессор (выполняет команды), оперативная память (временно хранит данные для работы), накопитель (сохраняет файлы), материнская плата (соединяет компоненты), видеосистема (обрабатывает изображение) и устройства ввода-вывода, например клавиатура и монитор."},
+ {q:["планета земля","расскажи о земле","земля"],a:"Земля — третья планета от Солнца и единственная известная планета, на которой существует жизнь. Она имеет каменистую поверхность, атмосферу и большое количество жидкой воды. Земля вращается вокруг своей оси примерно за 24 часа, поэтому сменяются день и ночь, а полный оборот вокруг Солнца занимает около 365,25 суток."},
+ {q:["что такое python","язык python","питон"],a:"Python — высокоуровневый язык программирования с понятным синтаксисом. Его применяют для создания программ, автоматизации задач, анализа данных, веб-разработки, обучения программированию и работы с искусственным интеллектом.\n\nПример:\nname = input('Как тебя зовут? ')\nprint('Привет,', name)"},
+ {q:["что такое процессор","процессор","cpu"],a:"Процессор (CPU) — один из главных компонентов компьютера. Он выполняет инструкции программ, обрабатывает данные и координирует работу других компонентов. На производительность влияют архитектура, количество ядер, частота, кэш-память и другие характеристики."},
+ {q:["что такое интернет","интернет"],a:"Интернет — глобальная сеть взаимосвязанных компьютерных сетей. Устройства обмениваются данными по общим правилам связи, например TCP/IP. Через интернет работают сайты, электронная почта, видеозвонки, онлайн-игры и облачные сервисы."},
+ {q:["что такое операционная система","операционная система","windows"],a:"Операционная система (ОС) — основное программное обеспечение устройства. Она управляет памятью, файлами, приложениями и оборудованием, а также предоставляет интерфейс пользователю. Примеры: Windows, macOS, Linux, Android и iOS."},
+ {q:["кто тебя создал","кто создал sher ai","кто ты"],a:"Я — Sher AI, демонстрационный помощник с локальной ручной базой ответов. В этой версии я не подключён к облачной нейросети: я ищу совпадения между твоим вопросом и заранее подготовленными ответами."},
+ {q:["спасибо","благодарю"],a:"Пожалуйста! Рад помочь. Если есть ещё вопрос — задавай."},
+ {q:["помоги","что ты умеешь","твои возможности"],a:"В этой первой версии я умею отвечать на вопросы из встроенной базы знаний, искать совпадения по ключевым словам, сохранять историю чатов на этом устройстве и копировать ответы. Новые вопросы и ответы можно будет добавлять в базу знаний в следующих версиях."},
+ {q:["физика"],a:"Физика — наука о природе, которая изучает движение, силы, энергию, тепло, свет, электричество и строение материи. Законы физики объясняют, почему падают предметы, как работают двигатели и почему светит Солнце."},
+ {q:["информатика"],a:"Информатика — наука об обработке информации с помощью компьютеров: о том, как её хранить, передавать и преобразовывать. В неё входят программирование, алгоритмы, базы данных, компьютерные сети и искусственный интеллект."},
+ {q:["математика"],a:"Математика — наука о числах, величинах, формах и логических связях между ними. Она включает арифметику, алгебру, геометрию, анализ и теорию вероятностей. Её язык — формулы и уравнения."},
+ {q:["химия"],a:"Химия — наука о веществах, их составе, строении, свойствах и превращениях друг в друга. Химики изучают, как атомы соединяются в молекулы и как идут реакции, например горение или ржавление."},
+ {q:["геометрия"],a:"Геометрия — раздел математики о пространстве, фигурах и телах: точках, линиях, углах, площадях и объёмах. Она помогает строить здания, чертить детали и вычислять расстояния."},
+ {q:["озу","оперативная память","оперативка","ram"],a:"ОЗУ (оперативное запоминающее устройство, оперативная память, RAM) — быстрая память, в которой компьютер временно хранит данные запущенных программ и открытых файлов. Процессор получает данные из ОЗУ намного быстрее, чем с жёсткого диска или SSD. Но при выключении питания содержимое ОЗУ стирается, поэтому долговременно файлы хранятся в накопителе. Чем больше оперативной памяти, тем больше программ можно держать открытыми одновременно без замедления."},
+ {q:["linux","линукс"],a:"Linux — семейство операционных систем на основе ядра Linux. Ядро создал Линус Торвальдс в 1991 году. Linux распространяется бесплатно, а его исходный код открыт, поэтому существует много версий (дистрибутивов), например Ubuntu, Debian и Fedora. Linux работает на серверах, суперкомпьютерах и встраиваемых устройствах; Android тоже использует ядро Linux."},
+ {q:["сеть","компьютерная сеть","локальная сеть"],a:"Компьютерная сеть — несколько устройств, соединённых между собой, чтобы обмениваться данными и использовать общие ресурсы: файлы, принтеры, интернет. Устройства соединяются кабелем или по Wi-Fi. Локальная сеть (LAN) объединяет устройства в одном доме или офисе, а глобальная, например интернет, — устройства по всему миру. Для связи используются общие правила, например протокол TCP/IP."},
+ {q:["видеокарта","видеокарту","видеокарты","gpu","графический процессор"],a:"Видеокарта (GPU, графический процессор) — компонент, который формирует изображение и передаёт его на монитор. Она особенно важна для игр, работы с 3D-графикой, видеомонтажа и вычислений, например в задачах искусственного интеллекта. Видеокарта бывает отдельной платой или встроена в процессор."},
+ {q:["накопитель","жесткий диск","hdd","ssd"],a:"Накопитель — устройство, которое долговременно хранит файлы, программы и операционную систему, даже когда компьютер выключен. Жёсткий диск (HDD) хранит данные на вращающихся магнитных пластинах: он дешевле и вмещает больше, но работает медленнее. SSD хранит данные в микросхемах флеш-памяти без движущихся частей: он быстрее и надёжнее, но обычно дороже в пересчёте на гигабайт."},
+ {q:["браузер","веб браузер"],a:"Веб-браузер — программа для просмотра сайтов в интернете. Браузер загружает страницы с сервера, обрабатывает HTML, CSS и JavaScript и показывает результат на экране. Примеры: Google Chrome, Mozilla Firefox, Microsoft Edge, Safari и Яндекс Браузер."},
+ {q:["сайт","веб сайт","вебсайт"],a:"Сайт — набор связанных веб-страниц с общим адресом (доменом), например example.com. Файлы сайта хранятся на сервере и открываются в браузере. Обычно страницы строятся из HTML (структура), CSS (оформление) и JavaScript (поведение)."},
+ {q:["вирус","компьютерный вирус"],a:"Компьютерный вирус — вредоносная программа, которая без ведома пользователя копирует себя, портит или шифрует файлы, крадёт данные или мешает работе системы. Защититься помогут обновления системы, антивирус, осторожность с незнакомыми ссылками и вложениями, а также регулярное резервное копирование важных файлов."},
+ {q:["база данных","бд"],a:"База данных — организованное хранилище данных, которое позволяет быстро находить, добавлять, изменять и удалять записи. Чаще всего данные хранятся в таблицах. Базы данных используют сайты, приложения и банки. Примеры систем: MySQL, PostgreSQL и SQLite."}
+];
+let chats=load(HISTORY_KEY,[]),currentId=null;
+function load(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch(e){return fallback}}
+function save(){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(chats))}catch(e){toast("Не удалось сохранить историю")}}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function normalize(s){return s.toLowerCase().replace(/ё/g,"е").replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim()}
+const STOP=new Set(["что","такое","как","для","чего","это","или","и","о","об","про","расскажи","объясни","мне","чем","где","почему","какой","какая","какие","ли","он","она","оно","они","его","ее","в","на","с","у","а"]);
+function tokens(s){return normalize(s).split(" ").filter(w=>w&&!STOP.has(w))}
+function findAnswer(question){
+ const q=normalize(question),qset=new Set(tokens(question));
+ let best=null,bestScore=0;
+ knowledge.forEach(item=>{
+  let score=0;
+  item.q.forEach(key=>{
+   const k=normalize(key),kt=tokens(key);
+   if(q===k)score+=12;
+   else if(kt.length&&kt.every(w=>qset.has(w)))score+=6+kt.length;
+  });
+  if(score>bestScore){bestScore=score;best=item}
+ });
+ if(best&&bestScore>=3)return best.a;
+ return "Пока я не нашёл точный ответ в своей ручной базе знаний.\n\nПопробуй переформулировать вопрос или используй другие ключевые слова. В следующих версиях Sher AI мы сможем расширить базу знаний и добавить редактор для собственных ответов.";
+}
+function activeChat(){return chats.find(c=>c.id===currentId)}
+function newChat(){currentId=id();chats.unshift({id:currentId,title:"Новый чат",messages:[],updated:Date.now()});save();render();closeSidebar();$("prompt").focus()}
+function render(){
+ const chat=activeChat(),messages=$("messages");messages.innerHTML="";
+ const has=!!(chat&&chat.messages.length);$("welcome").style.display=has?"none":"block";
+ if(chat)chat.messages.forEach((m,i)=>addMessage(m.role,m.text,i));
+ renderHistory();
+}
+function addMessage(role,text,index){
+ const wrap=document.createElement("div");wrap.className="message "+role;
+ const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent=role==="user"?"Я":"S";
+ const content=document.createElement("div");content.className="bubble";content.textContent=text;
+ wrap.append(avatar,content);
+ if(role==="assistant"){
+  const actions=document.createElement("div");actions.className="message-actions";
+  const copy=document.createElement("button");copy.className="mini-btn";copy.textContent="Копировать";
+  copy.addEventListener("click",()=>copyText(text));
+  const saveBtn=document.createElement("button");saveBtn.className="mini-btn";saveBtn.textContent="Сохранить";
+  saveBtn.addEventListener("click",()=>{try{let lib=load("sher_ai_library_v1",[]);lib.unshift({text,at:Date.now()});localStorage.setItem("sher_ai_library_v1",JSON.stringify(lib));toast("Ответ сохранён в библиотеку")}catch(e){toast("Не удалось сохранить")}});
+  actions.append(copy,saveBtn);content.append(actions);
+ }
+ $("messages").append(wrap);
+}
+function renderHistory(){
+ const root=$("history");root.innerHTML="";
+ chats.filter(c=>(c.title||"").toLowerCase().includes(filterQ)).forEach(chat=>{
+  const b=document.createElement("button");b.className="history-item"+(chat.id===currentId?" active":"");b.textContent=chat.title||"Новый чат";
+  b.addEventListener("click",()=>{currentId=chat.id;render();closeSidebar()});root.append(b);
+ });
+}
+function send(text){
+ text=(text||"").trim();if(!text)return;
+ if(!activeChat()){currentId=id();chats.unshift({id:currentId,title:text.slice(0, thirty()),messages:[],updated:Date.now()})}
+ const chat=activeChat();if(!chat)return;
+ if(!chat.messages.length)chat.title=text.length>32?text.slice(0,32)+"…":text;
+ chat.messages.push({role:"user",text});
+ const answer=findAnswer(text);chat.messages.push({role:"assistant",text:answer});
+ chat.updated=Date.now();chats.sort((a,b)=>b.updated-a.updated);save();render();
+ $("prompt").value="";resizeInput();$("chatScroll").scrollTop=$("chatScroll").scrollHeight;
+}
+function thirty(){return 30}
+function resizeInput(){const p=$("prompt");p.style.height="auto";p.style.height=Math.min(p.scrollHeight,130)+"px";$("sendBtn").disabled=!p.value.trim()}
+function toast(text){const t=$("toast");t.textContent=text;t.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show"),1900)}
+function copyText(text){if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(()=>toast("Скопировано")).catch(()=>fallbackCopy(text));else fallbackCopy(text)}
+function fallbackCopy(text){const x=document.createElement("textarea");x.value=text;document.body.append(x);x.select();try{document.execCommand("copy");toast("Скопировано")}catch(e){toast("Не удалось скопировать")}x.remove()}
+function closeSidebar(){$("sidebar").classList.remove("open");$("overlay").classList.remove("show")}
+$("newChat").addEventListener("click",()=>{location.hash="chat";route();newChat()});
+$("menuBtn").addEventListener("click",()=>{$("sidebar").classList.toggle("open");$("overlay").classList.toggle("show")});
+$("overlay").addEventListener("click",closeSidebar);
+$("prompt").addEventListener("input",resizeInput);
+$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("chatForm").requestSubmit()}});
+$("chatForm").addEventListener("submit",e=>{e.preventDefault();send($("prompt").value)});
+document.querySelectorAll("[data-prompt]").forEach(b=>b.addEventListener("click",()=>send(b.dataset.prompt)));
+$("clearBtn").addEventListener("click",()=>{if(confirm("Удалить всю историю чатов на этом устройстве?")){chats=[];currentId=null;save();render();closeSidebar();toast("История очищена")}});
+$("libraryBtn").addEventListener("click",()=>{const lib=load("sher_ai_library_v1",[]);if(!lib.length){alert("Библиотека пока пуста. Нажми «Сохранить» под ответом, чтобы добавить его.");return}alert("Сохранённые ответы: "+lib.length+"\n\n"+lib.slice(0,5).map((x,i)=>(i+1)+". "+x.text.slice(0,140)).join("\n\n"))});
+$("aboutBtn").addEventListener("click",()=>alert("Sher AI — первая демонстрационная версия локального помощника.\n\nОтветы формируются из встроенной ручной базы знаний. История и библиотека сохраняются в памяти браузера на этом устройстве.\n\nИнтернет и API для работы этой версии не требуются."));
+const SUBJECTS={
+ physics:{title:"Физика",ask:"Что изучает физика?",
+  lessons:[
+   {t:"Движение и скорость",text:"Скорость показывает, какой путь проходит тело за единицу времени: v = s / t. Например, за 2 часа проехали 120 км — скорость 60 км/ч."},
+   {t:"Сила и законы Ньютона",text:"Первый закон: тело сохраняет скорость, пока на него не действуют силы. Второй закон: F = m·a (сила равна массе, умноженной на ускорение). Третий закон: действие равно противодействию."},
+   {t:"Энергия",text:"Энергия — способность совершать работу. Кинетическая энергия Eк = m·v²/2, потенциальная Eп = m·g·h. Энергия не появляется из ничего и не исчезает, она переходит из одного вида в другой."}
+  ],
+  quiz:[
+   {q:"Чему равна скорость, если тело прошло 100 м за 20 с?",o:["2 м/с","5 м/с","10 м/с","50 м/с"],a:1,e:"v = s / t = 100 / 20 = 5 м/с."},
+   {q:"Какой закон описывает формула F = m·a?",o:["Первый закон Ньютона","Второй закон Ньютона","Закон Ома","Закон Архимеда"],a:1,e:"Второй закон Ньютона связывает силу, массу и ускорение."},
+   {q:"В какой единице измеряется сила в СИ?",o:["Джоуль","Ватт","Ньютон","Паскаль"],a:2,e:"Сила измеряется в ньютонах (Н)."},
+   {q:"Как называется способность тела совершать работу?",o:["Мощность","Энергия","Давление","Импульс"],a:1,e:"Энергия — способность совершать работу."}
+  ]},
+ informatics:{title:"Информатика",ask:"Что изучает информатика?",
+  lessons:[
+   {t:"Python",text:"Простой и понятный синтаксис. Используют для анализа данных, автоматизации, веб-разработки (Django, Flask) и работы с искусственным интеллектом. Один из лучших языков для начинающих.",code:`print("Привет, мир!")`},
+   {t:"JavaScript",text:"Язык браузеров: с его помощью сайты реагируют на действия пользователя. Также работает на сервере (Node.js) и используется в мобильных приложениях.",code:`console.log("Привет, мир!");`},
+   {t:"Java",text:"Надёжный язык для больших корпоративных систем, банков и Android-приложений.",code:`System.out.println("Привет, мир!");`},
+   {t:"C#",text:"Язык Microsoft. Используется для программ под Windows, игр на Unity и веб-приложений на ASP.NET.",code:`Console.WriteLine("Привет, мир!");`},
+   {t:"C++",text:"Быстрый язык для игр, операционных систем и программ, где важна скорость работы.",code:`#include <iostream>\nint main() {\n  std::cout << "Привет, мир!";\n}`},
+   {t:"SQL",text:"Язык запросов к базам данных: выбрать, добавить, изменить и удалить данные. Нужен почти во всех сайтах и приложениях.",code:`SELECT name FROM users WHERE age > 18;`},
+   {t:"HTML и CSS",text:"Не языки программирования в полном смысле. HTML задаёт структуру страницы, CSS — её оформление (цвета, шрифты, расположение элементов)."}
+  ],
+  quiz:[
+   {q:"Какой язык работает прямо в браузере без установки программ?",o:["Python","JavaScript","C++","Java"],a:1,e:"JavaScript выполняется в браузере и делает сайты интерактивными."},
+   {q:"Какой язык используют для запросов к базам данных?",o:["SQL","HTML","CSS","Go"],a:0,e:"SQL — язык запросов к базам данных."},
+   {q:"Что выведет print(2 + 3) в Python?",o:["23","5","2 + 3","Ошибку"],a:1,e:"Python выполнит сложение: 2 + 3 = 5."},
+   {q:"Для чего нужен HTML?",o:["Задаёт структуру страницы","Оформляет цвета","Выполняет вычисления","Хранит данные"],a:0,e:"HTML описывает структуру: заголовки, абзацы, ссылки, кнопки."}
+  ]},
+ math:{title:"Математика",ask:"Что изучает математика?",
+  lessons:[
+   {t:"Дроби",text:"Обыкновенная дробь a/b показывает части целого. Чтобы сложить дроби с разными знаменателями, приводят их к общему знаменателю: 1/2 + 1/3 = 3/6 + 2/6 = 5/6."},
+   {t:"Уравнения",text:"Уравнение — равенство с неизвестным. Чтобы решить 2x + 6 = 14, перенесём 6 вправо со знаком минус: 2x = 8, значит x = 4."},
+   {t:"Проценты",text:"Чтобы найти p% от числа N, умножим N на p/100. Например, 20% от 500 = 500 · 0,2 = 100."}
+  ],
+  quiz:[
+   {q:"Чему равны 20% от 500?",o:["50","100","200","25"],a:1,e:"500 · 0,2 = 100."},
+   {q:"Решите уравнение 3x = 12.",o:["3","4","36","9"],a:1,e:"x = 12 / 3 = 4."},
+   {q:"Чему равна сумма 1/2 + 1/4?",o:["2/6","3/4","1/6","2/4"],a:1,e:"1/2 = 2/4, значит 2/4 + 1/4 = 3/4."},
+   {q:"Чему равно 7²?",o:["14","49","42","72"],a:1,e:"7 · 7 = 49."}
+  ]},
+ chemistry:{title:"Химия",ask:"Что изучает химия?",
+  lessons:[
+   {t:"Атом и элемент",text:"Атом состоит из ядра (протонов и нейтронов) и электронов. Число протонов определяет химический элемент: у водорода один протон, у кислорода восемь."},
+   {t:"Молекула",text:"Молекула — частица из нескольких атомов, связанных химическими связями. Например, вода H₂O: два атома водорода и один атом кислорода."},
+   {t:"Химическая реакция",text:"В химической реакции исходные вещества превращаются в новые. Пример: 2H₂ + O₂ → 2H₂O — горение водорода с образованием воды."}
+  ],
+  quiz:[
+   {q:"Какая формула у воды?",o:["CO₂","H₂O","NaCl","O₂"],a:1,e:"Вода — H₂O."},
+   {q:"Что определяет химический элемент?",o:["Число нейтронов","Число протонов","Масса электронов","Цвет вещества"],a:1,e:"Число протонов в ядре определяет элемент."},
+   {q:"Какой символ у кислорода?",o:["O","Os","K","C"],a:0,e:"Кислород — O. Os — это осмий."},
+   {q:"Какой газ из воздуха поддерживает горение?",o:["Азот","Кислород","Аргон","Гелий"],a:1,e:"Для горения обычно нужен кислород."}
+  ]},
+ geometry:{title:"Геометрия",ask:"Что изучает геометрия?",
+  lessons:[
+   {t:"Треугольник",text:"Сумма углов треугольника равна 180°. Площадь треугольника: S = a·h / 2, где a — основание, h — высота к нему."},
+   {t:"Окружность и круг",text:"Длина окружности C = 2πr, площадь круга S = πr², где r — радиус. При r = 1 площадь примерно 3,14."},
+   {t:"Теорема Пифагора",text:"В прямоугольном треугольнике c² = a² + b², где c — гипотенуза, a и b — катеты. Катеты 3 и 4 дают гипотенузу 5."}
+  ],
+  quiz:[
+   {q:"Чему равна сумма углов треугольника?",o:["90°","180°","360°","270°"],a:1,e:"Сумма углов любого треугольника равна 180°."},
+   {q:"Чему равна гипотенуза при катетах 6 и 8?",o:["10","14","12","9"],a:0,e:"√(36 + 64) = √100 = 10."},
+   {q:"Чему равна площадь круга радиуса 2?",o:["2π","4π","8π","π"],a:1,e:"S = πr² = π · 4 = 4π."},
+   {q:"Сколько сторон у шестиугольника?",o:["5","6","7","8"],a:1,e:"Шестиугольник имеет шесть сторон."}
+  ]}
+};
+let subjKey=null,quizState=null;
+function renderSubject(key){
+ const s=SUBJECTS[key];if(!s)return;
+ subjKey=key;
+ $("subjTitle").textContent=s.title;
+ const L=$("subjLessons");L.textContent="";
+ s.lessons.forEach(x=>{
+  const c=document.createElement("div");c.className="sci-lesson";
+  const h=document.createElement("h3");h.textContent=x.t;
+  const p=document.createElement("p");p.textContent=x.text;
+  c.append(h,p);
+  if(x.code){const pre=document.createElement("pre");pre.className="sci-code";pre.textContent=x.code;c.append(pre)}
+  L.append(c);
+ });
+ startQuiz(s);
+ setPane(pendingPane);
+}
+let pendingPane="lessons";
+function setPane(p){document.querySelectorAll(".sci-tab").forEach(x=>x.classList.toggle("active",x.dataset.pane===p));$("subjLessons").hidden=p==="quiz";$("subjQuiz").hidden=p!=="quiz"}
+function startQuiz(s){quizState={s,i:0,score:0,answered:false};showQuiz()}
+function showQuiz(){
+ const box=$("subjQuiz");box.textContent="";
+ const st=quizState,n=st.s.quiz.length;
+ if(st.i>=n){
+  const r=document.createElement("div");r.className="sci-lesson";
+  const t=document.createElement("p");t.className="sci-result";t.textContent="Результат: "+st.score+" из "+n;
+  const again=document.createElement("button");again.type="button";again.className="sci-ai";again.textContent="Пройти заново";
+  again.addEventListener("click",()=>startQuiz(st.s));
+  r.append(t,again);box.append(r);return;
+ }
+ const item=st.s.quiz[st.i];
+ const card=document.createElement("div");card.className="sci-lesson";
+ const cnt=document.createElement("div");cnt.className="sci-hint";cnt.textContent="Вопрос "+(st.i+1)+" из "+n;
+ const q=document.createElement("h3");q.textContent=item.q;
+ const opts=document.createElement("div");opts.className="sci-opts";
+ const fb=document.createElement("p");fb.className="sci-feedback";
+ const next=document.createElement("button");next.type="button";next.className="sci-ai";next.hidden=true;
+ next.textContent=st.i+1<n?"Далее":"Показать результат";
+ next.addEventListener("click",()=>{st.i++;st.answered=false;showQuiz()});
+ item.o.forEach((text,idx)=>{
+  const b=document.createElement("button");b.type="button";b.className="sci-opt";b.textContent=text;
+  b.addEventListener("click",()=>{
+   if(st.answered)return;
+   st.answered=true;
+   const ok=idx===item.a;if(ok)st.score++;
+   b.classList.add(ok?"ok":"bad");
+   opts.children[item.a].classList.add("ok");
+   fb.textContent=(ok?"Верно! ":"Неверно. ")+item.e;
+   next.hidden=false;
+  });
+  opts.append(b);
+ });
+ card.append(cnt,q,opts,fb,next);
+ box.append(card);
+}
+document.querySelectorAll(".sci-tab").forEach(t=>t.addEventListener("click",()=>setPane(t.dataset.pane)));
+$("subjBack").addEventListener("click",()=>{location.hash="science";route()});
+$("subjAsk").addEventListener("click",()=>{if(!subjKey)return;const q=SUBJECTS[subjKey].ask;location.hash="chat";route();send(q)});
+const landing=$("landing"),appRoot=document.querySelector(".app");
+let filterQ="";
+$("searchBtn").addEventListener("click",()=>{const box=$("searchBox");box.hidden=!box.hidden;if(!box.hidden)box.focus();else{box.value="";filterQ="";renderHistory()}});
+$("searchBox").addEventListener("input",e=>{filterQ=e.target.value.trim().toLowerCase();renderHistory()});
+$("homeBtn").addEventListener("click",()=>{location.hash="";route();closeSidebar()});
+$("chatBtn").addEventListener("click",()=>{location.hash="chat";route();closeSidebar()});
+function route(){
+ const h=location.hash,chat=h==="#chat",sci=h==="#science",subj=h.startsWith("#subject=")?h.slice(9):null;
+ landing.hidden=chat||sci||subj!==null;
+ $("sciences").hidden=!sci;
+ $("subject").hidden=subj===null;
+ appRoot.hidden=!chat;
+ if(subj!==null)renderSubject(subj);
+ if(chat)$("prompt").focus();
+}
+window.addEventListener("hashchange",route);
+$("startBtn").addEventListener("click",()=>{location.hash="science";route()});
+$("sciBack").addEventListener("click",()=>{location.hash="";route()});
+$("sciChat").addEventListener("click",()=>{location.hash="chat";route()});
+document.querySelectorAll(".sci-mini").forEach(b=>b.addEventListener("click",()=>{pendingPane=b.dataset.pane;location.hash="subject="+b.dataset.subject;route()}));
+document.querySelectorAll("[data-q]").forEach(b=>b.addEventListener("click",()=>{location.hash="chat";route();send(b.dataset.q)}));
+route();
+
+/* ===== Аккаунт: логика ===== */
+const USERS_KEY="sher_ai_users_v1",SESSION_KEY="sher_ai_session_v1";
+function getUsers(){try{return JSON.parse(localStorage.getItem(USERS_KEY))||[]}catch(e){return []}}
+function setUsers(list){try{localStorage.setItem(USERS_KEY,JSON.stringify(list));return true}catch(e){return false}}
+function getSession(){try{return localStorage.getItem(SESSION_KEY)}catch(e){return null}}
+function setSession(login){try{if(login)localStorage.setItem(SESSION_KEY,login);else localStorage.removeItem(SESSION_KEY)}catch(e){}}
+const hex=buf=>[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+function randomSalt(){const a=new Uint8Array(16);crypto.getRandomValues(a);return hex(a)}
+async function hashPassword(pass,salt){
+ const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveBits"]);
+ const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode(salt),iterations:100000,hash:"SHA-256"},key,256);
+ return hex(bits);
+}
+function readPhoto(file){return new Promise((resolve,reject)=>{
+ const r=new FileReader();
+ r.onload=()=>{const img=new Image();img.onload=()=>{
+  const S=160,c=document.createElement("canvas");c.width=S;c.height=S;
+  const m=Math.min(img.width,img.height);
+  c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,S,S);
+  resolve(c.toDataURL("image/jpeg",0.85));
+ };img.onerror=reject;img.src=r.result};
+ r.onerror=reject;r.readAsDataURL(file);
+})}
+const acc=$("account");
+let regPhoto=null;
+function currentUser(){const login=getSession();return getUsers().find(u=>u.login===login)||null}
+function setPhotoEl(imgEl,initEl,src,initials){
+ if(src){imgEl.src=src;imgEl.hidden=false;initEl.textContent=""}
+ else{imgEl.hidden=true;imgEl.removeAttribute("src");initEl.textContent=initials}
+}
+function updateAvatar(){
+ const u=currentUser(),btn=$("avatarBtn");
+ if(u&&u.photo){btn.textContent="";btn.style.backgroundImage=`url("${u.photo}")`;btn.style.backgroundSize="cover";btn.style.backgroundPosition="center"}
+ else{btn.style.backgroundImage="";btn.textContent=u?((u.first[0]||"")+(u.last[0]||"")).toUpperCase():"S"}
+}
+function renderAccount(){
+ const u=currentUser();
+ $("accGuest").hidden=!!u;$("accUser").hidden=!u;
+ if(u){
+  setPhotoEl($("profImg"),$("profInit"),u.photo,((u.first[0]||"")+(u.last[0]||"")).toUpperCase());
+  $("profName").textContent=u.first+" "+u.last;
+  $("profLogin").textContent=u.login;
+  $("profBirth").textContent=u.birth||"—";
+  $("profPlace").textContent=u.place||"—";
+ }
+}
+function openAccount(){closeSidebar();acc.hidden=false;renderAccount();acc.scrollTop=0}
+function closeAccount(){acc.hidden=true}
+$("avatarBtn").addEventListener("click",openAccount);
+$("accBack").addEventListener("click",closeAccount);
+document.querySelectorAll(".acc-tab").forEach(t=>t.addEventListener("click",()=>{
+ const reg=t.dataset.tab==="register";
+ document.querySelectorAll(".acc-tab").forEach(x=>x.classList.toggle("active",x===t));
+ $("loginForm").hidden=reg;$("regForm").hidden=!reg;
+ $("loginErr").textContent="";$("regErr").textContent="";
+}));
+$("regPhotoBtn").addEventListener("click",()=>$("regPhotoInput").click());
+$("regPhotoInput").addEventListener("change",async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{regPhoto=await readPhoto(f);setPhotoEl($("regPhotoImg"),$("regPhotoInit"),regPhoto,"")}
+ catch(err){$("regErr").textContent="Не удалось открыть фото"}
+});
+$("profPhotoBtn").addEventListener("click",()=>$("profPhotoInput").click());
+$("profPhotoInput").addEventListener("change",async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  const photo=await readPhoto(f);
+  const list=getUsers(),login=getSession(),u=list.find(x=>x.login===login);
+  if(u){u.photo=photo;if(!setUsers(list))toast("Не удалось сохранить фото");}
+  renderAccount();updateAvatar();
+ }catch(err){toast("Не удалось открыть фото")}
+});
+$("regForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const err=$("regErr");err.textContent="";
+ const d=Object.fromEntries(new FormData(e.target));
+ const login=d.login.trim().toLowerCase();
+ if(!/^[a-z0-9_.]{3,20}$/.test(login)){err.textContent="Логин: 3–20 символов, латинские буквы, цифры, _ или .";return}
+ if(d.password.length<6){err.textContent="Пароль должен быть не короче 6 символов";return}
+ if(d.password!==d.password2){err.textContent="Пароли не совпадают";return}
+ const list=getUsers();
+ if(list.some(u=>u.login===login)){err.textContent="Такой логин уже занят";return}
+ try{
+  const salt=randomSalt(),hash=await hashPassword(d.password,salt);
+  list.push({login,salt,hash,first:d.first.trim(),last:d.last.trim(),birth:d.birth,place:d.place.trim(),photo:regPhoto});
+  if(!setUsers(list)){err.textContent="Не удалось сохранить аккаунт: мало места в браузере";return}
+  setSession(login);
+  e.target.reset();regPhoto=null;setPhotoEl($("regPhotoImg"),$("regPhotoInit"),null,"+");
+  renderAccount();updateAvatar();toast("Аккаунт создан");
+ }catch(ex){err.textContent="Ошибка: "+ex.message}
+});
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const err=$("loginErr");err.textContent="";
+ const d=Object.fromEntries(new FormData(e.target));
+ const login=d.login.trim().toLowerCase();
+ const u=getUsers().find(x=>x.login===login);
+ if(!u){err.textContent="Неверный логин или пароль";return}
+ try{
+  const hash=await hashPassword(d.password,u.salt);
+  if(hash!==u.hash){err.textContent="Неверный логин или пароль";return}
+  setSession(u.login);e.target.reset();
+  renderAccount();updateAvatar();toast("Вы вошли в аккаунт");
+ }catch(ex){err.textContent="Ошибка: "+ex.message}
+});
+$("logoutBtn").addEventListener("click",()=>{setSession(null);document.querySelector('.acc-tab[data-tab="login"]').click();renderAccount();updateAvatar();toast("Вы вышли из аккаунта")});
+updateAvatar();
+
+/* ===== Экспорт и импорт данных в файл ===== */
+async function exportData(){
+ const data={app:"sher_ai",version:1,exportedAt:new Date().toISOString(),history:load(HISTORY_KEY,[]),library:load("sher_ai_library_v1",[]),users:getUsers()};
+ const name="sher_ai_data_"+new Date().toISOString().slice(0,10)+".json";
+ const text=JSON.stringify(data,null,2);
+ let dl=null;
+ try{dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null}catch(e){dl=null}
+ if(dl){
+  try{await dl.save({filename:name,data:text});toast("Файл с данными сохранён")}
+  catch(err){if(err&&err.code!=="declined")toast("Не удалось сохранить файл")}
+  return;
+ }
+ const file=new File([text],name,{type:"application/json"});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){
+  navigator.share({files:[file],title:"Данные Sher AI"}).catch(()=>{});
+  return;
+ }
+ const url=URL.createObjectURL(file);
+ const a=document.createElement("a");a.href=url;a.download=name;
+ document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),2000);
+ toast("Файл с данными сохранён");
+}
+$("exportBtn").addEventListener("click",()=>{closeSidebar();exportData()});
+$("importBtn").addEventListener("click",()=>$("importInput").click());
+$("importInput").addEventListener("change",async e=>{
+ const f=e.target.files[0];e.target.value="";
+ if(!f)return;
+ try{
+  const data=JSON.parse(await f.text());
+  if(data.app!=="sher_ai"||!Array.isArray(data.history)||!Array.isArray(data.library)||!Array.isArray(data.users))
+   throw new Error("это не файл данных Sher AI");
+  if(!confirm("Загрузить данные из файла? Чаты, библиотека и аккаунты на этом устройстве будут заменены данными из файла."))return;
+  localStorage.setItem(HISTORY_KEY,JSON.stringify(data.history));
+  localStorage.setItem("sher_ai_library_v1",JSON.stringify(data.library));
+  if(!setUsers(data.users))throw new Error("мало места в браузере");
+  chats=data.history;
+  currentId=chats.length?chats[0].id:null;
+  render();renderAccount();updateAvatar();closeSidebar();
+  toast("Данные загружены");
+ }catch(err){toast("Не удалось загрузить: "+err.message)}
+});
+if(chats.length){currentId=chats[0].id}else{newChat()}
+render();
+})();
+</script>
+</body>
+</html>
+</body></html>
